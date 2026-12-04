@@ -1,29 +1,47 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.net.URL;
+import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.border.Border;
 
 public class Main extends JFrame {
 
     private static final long serialVersionUID = 1L;
     private static final int LEBAR_FRAME = 750;
     private static final int TINGGI_FRAME = 480;
+    private static final int UKURAN_GAMBAR = 190;
+    private static final int TEBAL_BORDER_HOVER = 3;
 
     public Main() {
         super("Galeri Hewan");
         aturFrame();
         setJMenuBar(buatMenuBar());
+        add(buatPanelKartu(), BorderLayout.CENTER);
         setVisible(true);
     }
 
@@ -62,6 +80,152 @@ public class Main extends JFrame {
         menuBar.add(menuFile);
         menuBar.add(menuBantuan);
         return menuBar;
+    }
+
+    private JPanel buatPanelKartu() {
+        JPanel panelTengah = new JPanel(new GridLayout(1, 3, 20, 0));
+        panelTengah.setBackground(Color.WHITE);
+        panelTengah.setBorder(BorderFactory.createEmptyBorder(25, 25, 20, 25));
+
+        panelTengah.add(buatKartuHewan(
+                "Anjing",
+                "dog.jpg",
+                "Guk Guk",
+                "Guk Guk! Ayo main lempar bola bersama!",
+                "Anjing adalah sahabat setia yang ceria dan penuh energi."
+        ));
+        panelTengah.add(buatKartuHewan(
+                "Kucing",
+                "cat.jpg",
+                "Meow Meow",
+                "Meow Meow! Elus kepalaku dong!",
+                "Kucing adalah hewan menggemaskan yang suka bermanja."
+        ));
+        panelTengah.add(buatKartuHewan(
+                "Hamster",
+                "hamster.jpg",
+                "Ciittt Cittt",
+                "Ciittt Cittt! Aku sedang asyik mengunyah kuaci!",
+                "Hamster adalah hewan mungil yang lincah dan suka menyimpan camilan."
+        ));
+
+        return panelTengah;
+    }
+
+    JPanel buatKartuHewan(
+            String namaHewan,
+            String namaFileGambar,
+            String suaraHewan,
+            String sapaanHewan,
+            String infoHewan
+    ) {
+        JPanel kartu = new JPanel(new BorderLayout(0, 10));
+        kartu.setBackground(Color.WHITE);
+
+        Border borderNormal = BorderFactory.createEmptyBorder(
+                TEBAL_BORDER_HOVER, TEBAL_BORDER_HOVER, TEBAL_BORDER_HOVER, TEBAL_BORDER_HOVER
+        );
+
+        JLabel labelGambar = new JLabel();
+        labelGambar.setHorizontalAlignment(SwingConstants.CENTER);
+        labelGambar.setVerticalAlignment(SwingConstants.CENTER);
+        labelGambar.setBorder(borderNormal);
+
+        Dimension ukuranLabelGambar = new Dimension(
+                UKURAN_GAMBAR + TEBAL_BORDER_HOVER * 2,
+                UKURAN_GAMBAR + TEBAL_BORDER_HOVER * 2
+        );
+        labelGambar.setPreferredSize(ukuranLabelGambar);
+        labelGambar.setMinimumSize(ukuranLabelGambar);
+        labelGambar.setMaximumSize(ukuranLabelGambar);
+
+        ImageIcon ikonGambar = muatGambarHewan(namaFileGambar);
+        if (ikonGambar != null) {
+            labelGambar.setIcon(ikonGambar);
+        } else {
+            labelGambar.setText("<html><center>[" + namaFileGambar + " tidak ditemukan]</center></html>");
+            labelGambar.setOpaque(true);
+            labelGambar.setBackground(Color.LIGHT_GRAY);
+            labelGambar.setForeground(Color.DARK_GRAY);
+        }
+
+        JLabel labelSuara = new JLabel(suaraHewan, SwingConstants.CENTER);
+        labelSuara.setFont(labelSuara.getFont().deriveFont(Font.BOLD));
+        labelSuara.setForeground(Color.BLACK);
+
+        JPanel wadahGambar = new JPanel(new GridBagLayout());
+        wadahGambar.setBackground(Color.WHITE);
+        wadahGambar.add(labelGambar);
+
+        kartu.add(wadahGambar, BorderLayout.CENTER);
+        kartu.add(labelSuara, BorderLayout.SOUTH);
+
+        return kartu;
+    }
+
+    private File cariFileGambar(String namaFile) {
+        File langsung = new File(namaFile);
+        if (langsung.exists() && langsung.isFile()) {
+            return langsung;
+        }
+
+        File diInduk = new File("..", namaFile);
+        if (diInduk.exists() && diInduk.isFile()) {
+            return diInduk;
+        }
+
+        try {
+            URL lokasiKode = Main.class.getProtectionDomain().getCodeSource().getLocation();
+            if (lokasiKode != null) {
+                File folderKode = new File(lokasiKode.toURI());
+                if (folderKode.isFile()) {
+                    folderKode = folderKode.getParentFile();
+                }
+                if (folderKode != null) {
+                    File diFolderKode = new File(folderKode, namaFile);
+                    if (diFolderKode.exists() && diFolderKode.isFile()) {
+                        return diFolderKode;
+                    }
+                    File indukKode = folderKode.getParentFile();
+                    if (indukKode != null) {
+                        File diIndukKode = new File(indukKode, namaFile);
+                        if (diIndukKode.exists() && diIndukKode.isFile()) {
+                            return diIndukKode;
+                        }
+                    }
+                }
+            }
+        } catch (URISyntaxException | SecurityException ignored) {
+        }
+
+        return null;
+    }
+
+    private ImageIcon muatGambarHewan(String namaFile) {
+        File fileGambar = cariFileGambar(namaFile);
+        if (fileGambar == null) {
+            return null;
+        }
+        try {
+            BufferedImage gambarAsli = ImageIO.read(fileGambar);
+            if (gambarAsli == null) {
+                return null;
+            }
+            BufferedImage gambarResize = new BufferedImage(
+                    UKURAN_GAMBAR,
+                    UKURAN_GAMBAR,
+                    BufferedImage.TYPE_INT_ARGB
+            );
+            Graphics2D g2d = gambarResize.createGraphics();
+            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2d.drawImage(gambarAsli, 0, 0, UKURAN_GAMBAR, UKURAN_GAMBAR, null);
+            g2d.dispose();
+            return new ImageIcon(gambarResize);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private Image buatIkonFrame() {
