@@ -12,6 +12,8 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -57,7 +59,14 @@ public class Main extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
         setIconImage(buatIkonFrame());
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                konfirmasiKeluar();
+            }
+        });
     }
 
     private JMenuBar buatMenuBar() {
@@ -77,6 +86,7 @@ public class Main extends JFrame {
 
         JMenuItem itemKeluar = new JMenuItem("Keluar");
         itemKeluar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
+        itemKeluar.addActionListener(e -> konfirmasiKeluar());
 
         menuFile.add(itemSapaSemua);
         menuFile.addSeparator();
@@ -346,6 +356,24 @@ public class Main extends JFrame {
                 "Petunjuk",
                 JOptionPane.INFORMATION_MESSAGE
         );
+    }
+
+    void konfirmasiKeluar() {
+        Object[] pilihan = {"Ya", "Tidak"};
+        int hasil = JOptionPane.showOptionDialog(
+                this,
+                "Kamu yakin gamau sapa mereka :(",
+                "Konfirmasi Keluar",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                pilihan,
+                pilihan[1]
+        );
+        if (hasil == JOptionPane.YES_OPTION) {
+            dispose();
+            System.exit(0);
+        }
     }
 
     private Image buatIkonFrame() {
