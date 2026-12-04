@@ -1,5 +1,6 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -9,6 +10,8 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -22,7 +25,9 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -125,11 +130,14 @@ public class Main extends JFrame {
         Border borderNormal = BorderFactory.createEmptyBorder(
                 TEBAL_BORDER_HOVER, TEBAL_BORDER_HOVER, TEBAL_BORDER_HOVER, TEBAL_BORDER_HOVER
         );
+        Border borderHover = BorderFactory.createLineBorder(Color.BLUE, TEBAL_BORDER_HOVER);
 
         JLabel labelGambar = new JLabel();
         labelGambar.setHorizontalAlignment(SwingConstants.CENTER);
         labelGambar.setVerticalAlignment(SwingConstants.CENTER);
         labelGambar.setBorder(borderNormal);
+        labelGambar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        labelGambar.setToolTipText("Klik untuk menyapa " + namaHewan + " (klik kanan untuk opsi lain)");
 
         Dimension ukuranLabelGambar = new Dimension(
                 UKURAN_GAMBAR + TEBAL_BORDER_HOVER * 2,
@@ -153,6 +161,41 @@ public class Main extends JFrame {
         labelSuara.setFont(labelSuara.getFont().deriveFont(Font.BOLD));
         labelSuara.setForeground(Color.BLACK);
 
+        JPopupMenu popupMenu = buatPopupHewan(namaHewan, sapaanHewan, infoHewan);
+
+        labelGambar.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                labelGambar.setBorder(borderHover);
+                labelSuara.setForeground(Color.BLUE);
+                labelSuara.setText(suaraHewan + "!");
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                labelGambar.setBorder(borderNormal);
+                labelSuara.setForeground(Color.BLACK);
+                labelSuara.setText(suaraHewan);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    sapaHewan(namaHewan, sapaanHewan);
+                }
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                tampilkanPopupJikaPemicu(e, popupMenu);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                tampilkanPopupJikaPemicu(e, popupMenu);
+            }
+        });
+
         JPanel wadahGambar = new JPanel(new GridBagLayout());
         wadahGambar.setBackground(Color.WHITE);
         wadahGambar.add(labelGambar);
@@ -161,6 +204,31 @@ public class Main extends JFrame {
         kartu.add(labelSuara, BorderLayout.SOUTH);
 
         return kartu;
+    }
+
+    private JPopupMenu buatPopupHewan(String namaHewan, String sapaanHewan, String infoHewan) {
+        JPopupMenu popupMenu = new JPopupMenu();
+
+        JMenuItem itemSapa = new JMenuItem("Sapa " + namaHewan);
+        itemSapa.addActionListener(e -> sapaHewan(namaHewan, sapaanHewan));
+
+        JMenuItem itemInfo = new JMenuItem("Info " + namaHewan);
+        itemInfo.addActionListener(e -> JOptionPane.showMessageDialog(
+                this,
+                infoHewan,
+                "Info " + namaHewan,
+                JOptionPane.INFORMATION_MESSAGE
+        ));
+
+        popupMenu.add(itemSapa);
+        popupMenu.add(itemInfo);
+        return popupMenu;
+    }
+
+    private void tampilkanPopupJikaPemicu(MouseEvent e, JPopupMenu popupMenu) {
+        if (e.isPopupTrigger()) {
+            popupMenu.show(e.getComponent(), e.getX(), e.getY());
+        }
     }
 
     private File cariFileGambar(String namaFile) {
@@ -226,6 +294,15 @@ public class Main extends JFrame {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    private void sapaHewan(String namaHewan, String sapaanHewan) {
+        JOptionPane.showMessageDialog(
+                this,
+                namaHewan + " berkata: \"" + sapaanHewan + "\"",
+                "Sapa " + namaHewan,
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     private Image buatIkonFrame() {
