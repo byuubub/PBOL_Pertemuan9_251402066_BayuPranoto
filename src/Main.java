@@ -20,6 +20,7 @@ import java.net.URL;
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -47,6 +48,7 @@ public class Main extends JFrame {
         aturFrame();
         setJMenuBar(buatMenuBar());
         add(buatPanelKartu(), BorderLayout.CENTER);
+        add(buatTombolSapa(), BorderLayout.SOUTH);
         setVisible(true);
     }
 
@@ -66,6 +68,12 @@ public class Main extends JFrame {
 
         JMenuItem itemSapaSemua = new JMenuItem("Sapa Semua Hewan");
         itemSapaSemua.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+        itemSapaSemua.addActionListener(e -> JOptionPane.showMessageDialog(
+                this,
+                "Semua hewan senang disapa olehmu!",
+                "Pesan",
+                JOptionPane.INFORMATION_MESSAGE
+        ));
 
         JMenuItem itemKeluar = new JMenuItem("Keluar");
         itemKeluar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
@@ -79,6 +87,7 @@ public class Main extends JFrame {
 
         JMenuItem itemCaraInteraksi = new JMenuItem("Cara Interaksi");
         itemCaraInteraksi.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
+        itemCaraInteraksi.addActionListener(e -> tampilkanPetunjuk());
 
         menuBantuan.add(itemCaraInteraksi);
 
@@ -296,11 +305,45 @@ public class Main extends JFrame {
         }
     }
 
+    private JButton buatTombolSapa() {
+        JButton tombolSapa = new JButton("Sapa Mereka!");
+        tombolSapa.setFont(tombolSapa.getFont().deriveFont(Font.BOLD));
+        tombolSapa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        tombolSapa.setFocusPainted(false);
+        tombolSapa.addActionListener(e -> sapaSemuaHewanDariTombol());
+        return tombolSapa;
+    }
+
     private void sapaHewan(String namaHewan, String sapaanHewan) {
         JOptionPane.showMessageDialog(
                 this,
                 namaHewan + " berkata: \"" + sapaanHewan + "\"",
                 "Sapa " + namaHewan,
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void sapaSemuaHewanDariTombol() {
+        String pesan = "Halo teman-teman kecil!\n"
+                + "Anjing: Guk Guk!\n"
+                + "Kucing: Meow Meow!\n"
+                + "Hamster: Ciittt Cittt!";
+        JOptionPane.showMessageDialog(
+                this,
+                pesan,
+                "Sapaan Terkirim",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void tampilkanPetunjuk() {
+        String petunjuk = "\u2022 Arahkan kursor (hover) ke gambar hewan untuk efek sorotan.\n"
+                + "\u2022 Klik gambar hewan untuk menyapa masing-masing hewan.\n"
+                + "\u2022 Klik tombol 'Sapa Mereka!' di bagian bawah untuk menyapa semuanya.";
+        JOptionPane.showMessageDialog(
+                this,
+                petunjuk,
+                "Petunjuk",
                 JOptionPane.INFORMATION_MESSAGE
         );
     }
